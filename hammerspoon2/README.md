@@ -5,13 +5,16 @@ Keyboard-driven app switching and window actions on macOS. Hold **F18**, then pr
 | Key | Action |
 |---|---|
 | `t r c x y u i o p` (Teams, Obsidian, Chrome, kitty, Claude, Edge, Citrix Viewer, VS Code, Telegram) | Focus app, or hide it if already frontmost (launches if not running) |
+| `shift` + app key | Focus the next window of that app (stable order; cmd+` only cycles the frontmost app) |
+| `tab` | Back to the previous app, like cmd+tab on one key |
 | `f` | Toggle maximize / restore previous size |
+| `;` | Centered view (60% x 80% of the screen); press again to restore |
 | `h` / `l` | Left / right half |
 | `d` | Move to next display and maximize |
-| `/` | Cheat sheet of all bindings, shown while F18 is held |
-| `space` | Window chooser: fuzzy-search every window (incl. minimized, hidden, other Spaces) |
+| `/` | Cheat sheet of all bindings, shown while F18 is held. Built from `APPS`, `WINDOW_ACTIONS` and `GLOBAL_ACTIONS`, so it needs no upkeep |
+| `space` | Window chooser: search every window by title (incl. minimized, hidden, other Spaces) |
 
-The key map lives at the top of `init.js`. Per-machine extras go in `local.js` (gitignored, loaded if present).
+The key map lives at the top of `init.js`. To add a binding, add one entry to `APPS`, `WINDOW_ACTIONS` or `GLOBAL_ACTIONS`; nothing else needs editing. Per-machine extras go in `local.js` (gitignored, loaded if present).
 
 ## Adding an app: find its bundle ID
 
@@ -90,12 +93,23 @@ The HID usage codes are `0x7000000` + the usage ID from the
 1. Hold Caps, press `x`: kitty focuses. Press `x` again: it hides.
 2. Same with the ZMK F18 key.
 3. Hold Caps, press `d` with a window focused: it moves to the other display, maximized.
-4. Hold Caps, press `space`: the window chooser opens. Type part of a title, press Return to focus it, Esc to dismiss.
+4. Open Chrome, then Teams. Hold Caps, press `tab`: Chrome focuses. Again: Teams.
+5. Hold Caps, press `;`: the window shrinks to a centered view. Press again: it restores.
+6. With two Chrome windows, hold Caps + shift, press `c`: it cycles between them.
+7. Hold Caps, press `space`: the window chooser opens. Type part of a title, press Return to focus it, Esc to dismiss.
 
 ## Troubleshooting
 
 - **Caps still toggles caps lock:** check `hidutil property --get UserKeyMapping`, and that Caps Lock is at its default in System Settings > Keyboard > Keyboard Shortcuts > Modifier Keys.
 - **Nothing happens on hold + key:** check Accessibility permission, then open the Hammerspoon console for errors.
+- **The ZMK key types Esc, and repeats it when held:** the board is on the WIN base layer (plain `&kp ESCAPE`), or its firmware predates the F18 binding. Switch to the MAC layer from the system layer, and rebuild and flash both halves if it persists.
+- **Check what key a keyboard really sends:** add this to the gitignored `local.js`, reload, press the key, and read the console. F18 is `code=79`. Delete it afterwards, because it logs every keystroke.
+  ```js
+  const t = hs.eventtap.eventTypes
+  globalThis.dbg = hs.eventtap.addWatcher([t.keyDown, t.keyUp],
+    (e) => console.log(`${e.name} code=${e.keyCode} flags=[${e.flags}]`), true)
+  globalThis.dbg.start()
+  ```
 - **A window is missing from the chooser:** it needs a title and must be a standard window. Windows on other Spaces only appear once macOS has exposed them to Hammerspoon (for example after you visited that Space once).
 - **Hotkeys dead in a password field:** macOS secure input blocks event taps there. This is expected.
 - **MDM blocks `hidutil` or LaunchAgents:** fall back to a modifier chord bound in `init.js` instead of F18.
