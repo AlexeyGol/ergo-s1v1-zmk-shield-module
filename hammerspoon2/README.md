@@ -8,6 +8,7 @@ Keyboard-driven app switching and window actions on macOS. Hold **F18**, then pr
 | `f` | Toggle maximize / restore previous size |
 | `h` / `l` | Left / right half |
 | `d` | Move to next display and maximize |
+| `/` | Cheat sheet of all bindings, shown while F18 is held |
 | `space` | Window chooser: fuzzy-search every window (incl. minimized, hidden, other Spaces) |
 
 The key map lives at the top of `init.js`. Per-machine extras go in `local.js` (gitignored, loaded if present).

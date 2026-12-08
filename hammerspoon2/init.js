@@ -4,7 +4,7 @@
 
 // ---- Key map (edit here) -------------------------------------------------
 // Window action keys already taken (check before adding an app binding):
-//   f toggle maximize | h left half | l right half | d next display | space window chooser
+//   f toggle maximize | h left half | l right half | d next display | space window chooser | / cheat sheet
 const APPS = {
   //Left hand
   t: "com.microsoft.teams2",
@@ -109,6 +109,41 @@ function showWindowChooser() {
 }
 
 modal.bind([], "space", showWindowChooser)
+
+// Cheat sheet, built from APPS so it cannot go stale. Window labels are listed by hand
+// because WINDOW_ACTIONS only holds functions.
+const WINDOW_HELP = {
+  f: "maximize / restore",
+  h: "left half",
+  l: "right half",
+  d: "next display",
+  space: "window chooser",
+}
+
+function appLabel(bundleID) {
+  const path = hs.application.pathForBundleID(bundleID)
+  // filter(Boolean) drops the empty segment left by a trailing slash in the path.
+  const name = path?.split("/").filter(Boolean).pop()?.replace(/\.app$/, "")
+  return name || bundleID
+}
+
+let cheatSheet = null
+function showCheatSheet() {
+  const rows = [
+    ...Object.entries(APPS).map(([key, id]) => `${key}   ${appLabel(id)}`),
+    ...Object.entries(WINDOW_HELP).map(([key, text]) => `${key}   ${text}`),
+    "",
+    "app key again = hide it",
+  ]
+  cheatSheet?.close()
+  cheatSheet = hs.ui.alert(rows.join("\n")).duration(60).show()
+}
+modal.onExit = () => {
+  cheatSheet?.close()
+  cheatSheet = null
+}
+
+modal.bind([], "/", showCheatSheet)
 
 hs.hotkey.bind([], HOLD_KEY, () => modal.enter(), () => modal.exit())
 
