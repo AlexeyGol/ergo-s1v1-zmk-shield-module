@@ -10,6 +10,7 @@ const APPS = {
   t: "com.microsoft.teams2",
   r: "md.obsidian",
   c: "com.google.Chrome",
+  e: "com.microsoft.Outlook"
   x: "net.kovidgoyal.kitty",
   //Right hand
   y: "com.anthropic.claudefordesktop",
