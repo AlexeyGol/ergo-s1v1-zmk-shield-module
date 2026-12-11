@@ -43,8 +43,8 @@
   ; (tap-hold-opposite-hand $hold-time ; rctl (timeout hold))
 
   ;; Hold c = Cmd+C, hold v = Cmd+V (longer timeout: common letters, avoid misfires)
-  c (tap-hold $tap-time $copy-paste-hold-time c M-c)
-  v (tap-hold $tap-time $copy-paste-hold-time v M-v)
+  c (tap-hold $tap-time $copy-paste-hold-time c (macro M-c))
+  v (tap-hold $tap-time $copy-paste-hold-time v (macro M-v))
 
   ;; Caps Lock: tap = Esc, hold = F18 (Hammerspoon's app/window modal key)
   cap (tap-hold $tap-time $hold-time esc f18)
