@@ -1,4 +1,4 @@
-// Hammerspoon 2 config: hold F18 (Caps Lock on the MacBook via hidutil, a tap-hold key on ZMK)
+// Hammerspoon 2 config: hold F18 (Caps Lock on the MacBook via kanata, a tap-hold key on ZMK)
 // and press a key to switch apps or move windows.
 // API reference: hs.docs.show() or https://www.hammerspoon.org/2
 

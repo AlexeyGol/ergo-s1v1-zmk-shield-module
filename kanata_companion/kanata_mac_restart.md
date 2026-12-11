@@ -2,7 +2,7 @@ sudo cp kanata_companion/kanata_config_mac.kbd /etc/kanata/kanata.kbd && sudo la
 
 
 cd kanata_companion
-cp kanata_config_mac.kbd /etc/kanata/kanata.kbd
+sudo cp kanata_config_mac.kbd /etc/kanata/kanata.kbd
 sudo launchctl kickstart -k system/dev.kanata.kanata
 tail -f /var/log/kanata.log
 

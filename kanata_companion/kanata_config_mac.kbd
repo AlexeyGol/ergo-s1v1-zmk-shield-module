@@ -8,9 +8,13 @@
   ;; If another key was pressed within 150ms before a home row key, it is a tap.
   ;; Stops fast typing from turning letters into modifiers (same as ZMK require-prior-idle-ms).
   tap-hold-require-prior-idle 150
+  ;; Same idea for chords: no chord within 150ms of the last key press,
+  ;; so common rolls like "er", "ui", "m," stay letters while typing.
+  chords-v2-min-idle 150
 )
 
 (defsrc
+  f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 fn
   q w e r t y u i o p
   caps a s d f g h j k l ;
   z x c v b n m , . /
@@ -62,6 +66,12 @@
 
   ;; Input source switch (macOS default shortcut)
   lang-switch C-spc
+
+  ;; kanata grabs the built-in keyboard, so Apple's driver no longer turns the
+  ;; top row into media keys: map them here. Hold fn = real F1-F12.
+  ;; fn itself is still sent (multi), so Globe shortcuts (input source, fn+ctrl+f tiling)
+  ;; are not swallowed by the layer key.
+  fn (multi fn (layer-while-held fkeys))
 )
 
 ;; Reduced chord timeout to 45ms to avoid ghost combos while typing fast
@@ -73,6 +83,8 @@
 )
 
 (deflayer base
+  ;; F4-F6 (Spotlight, Dictation, Do Not Disturb) have no kanata key name: left as F-keys
+  brdn brup mctl f4 f5 f6 prev pp next mute vold volu @fn
   q w e r t y u i o p
   @cap @a @s @d @f g h @j @k @l @;
   z x @c @v b n m , . /
@@ -80,6 +92,9 @@
 )
 
 (deflayer nav
+  ;; `_` here means the defsrc key (plain F1), not the base layer, so repeat the media row
+  brdn brup mctl f4 f5 f6 prev pp next mute vold volu _
+
   ;; Row 1: Left (Q-R) pgup/line-start/up/line-end | Right (Y-P) del/line-start/up/line-end/pgup
   pgup @line-beg up @line-end t    del  @line-beg up @line-end pgup
 
@@ -90,5 +105,13 @@
   _    @cmd-tab @ws-prev @ws-next @cmd-tab @cmd-tab @ws-prev @ws-next @mission _
 
   ;; space
+  _
+)
+
+(deflayer fkeys
+  f1 f2 f3 f4 f5 f6 f7 f8 f9 f10 f11 f12 _
+  _ _ _ _ _ _ _ _ _ _
+  _ _ _ _ _ _ _ _ _ _ _
+  _ _ _ _ _ _ _ _ _ _
   _
 )

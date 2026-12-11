@@ -13,6 +13,7 @@ Terms: **tap** = quick press, **hold** = press and keep down.
 | `copy-paste-hold-time` | 250 ms | hold threshold for `c`, `v` |
 | `tap-hold-require-prior-idle` | 150 ms | a home row key pressed within 150 ms after another key is always a tap (protects fast typing) |
 | chord window | 45 ms | both keys of a chord must go down within 45 ms |
+| `chords-v2-min-idle` | 150 ms | chords work only after 150 ms without key presses, so rolls like "er" or "ui" stay letters while typing |
 
 ## Home row mods
 
@@ -36,6 +37,17 @@ Example: hold `f`, tap `c` = Cmd+C.
 | `v` | Cmd+V (paste), sent once |
 | Caps Lock | tap = Esc, hold = F18 (Hammerspoon layer, see below) |
 | Space | tap = Space, hold = nav layer (see below) |
+
+## Top row (F-keys)
+
+kanata grabs the built-in keyboard, so macOS no longer maps the top row to media keys by itself. The config does it:
+
+| Key | F1 | F2 | F3 | F4-F6 | F7 | F8 | F9 | F10 | F11 | F12 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Tap | brightness - | brightness + | Mission Control | plain F4-F6 | prev | play/pause | next | mute | volume - | volume + |
+| fn + key | F1 | F2 | F3 | F4-F6 | F7 | F8 | F9 | F10 | F11 | F12 |
+
+F4-F6 (Spotlight, Dictation, Do Not Disturb) have no kanata key name, so they stay plain F-keys.
 
 ## Chords (press both keys together)
 

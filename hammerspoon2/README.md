@@ -47,7 +47,7 @@ Apps whose bundle ID is employer- or machine-specific go in the gitignored `loca
 | Keyboard | Source |
 |---|---|
 | ZMK split board | `&my_mt F18 ESCAPE` on the mac base layer (tap = Esc, hold = F18) in `boards/shields/s1v1/ergo_s1_v1.keymap` |
-| MacBook built-in | Caps Lock remapped to F18 with `hidutil` (see below) |
+| MacBook built-in | Caps Lock: tap = Esc, hold = F18, via kanata (see below) |
 
 Hammerspoon matches F18 by key code 79 (`kVK_F18`), because the name `f18` is not in its documented key map.
 
@@ -58,35 +58,12 @@ Install Hammerspoon 2 and grant it Accessibility in System Settings > Privacy & 
 Point it at this folder's `init.js`, then use "Reload Config" from the menu bar icon after edits.
 
 ### 2. Caps Lock -> F18 (built-in keyboard)
-`hidutil` mappings reset on reboot, so `caps-to-f18.plist` reapplies it at every login.
+kanata does it: `@cap` in `../kanata_companion/kanata_config_mac.kbd` (tap = Esc, hold = F18).
+Setup and restart: `../kanata_companion/kanata_mac_doc.md` and `kanata_mac_restart.md`.
 
-Install:
-```sh
-cp caps-to-f18.plist ~/Library/LaunchAgents/local.caps-to-f18.plist
-launchctl load ~/Library/LaunchAgents/local.caps-to-f18.plist
-```
-
-Verify:
-```sh
-# Built-in keyboard only
-hidutil property --matching '{"PrimaryUsagePage":1,"PrimaryUsage":6,"Product":"Apple Internal Keyboard / Trackpad"}' --get UserKeyMapping
-```
-Expected: `Src = 30064771129` (Caps Lock) and `Dst = 30064771181` (F18).
-`hidutil` prints decimal, not hex: `0x700000039` = `30064771129`, `0x70000006D` = `30064771181`.
-A bare `hidutil property --get UserKeyMapping` lists every HID device (hundreds of lines), so use `--matching`.
-
-If the output is empty, the mapping is not active. The loaded agent does not prove it ran at the right time, so check `hidutil`, not `launchctl`. Reapply by hand with the command from the plist.
-
-Uninstall (this clears the mapping, so do not run it as a "check"):
-```sh
-launchctl unload ~/Library/LaunchAgents/local.caps-to-f18.plist
-rm ~/Library/LaunchAgents/local.caps-to-f18.plist
-hidutil property --set '{"UserKeyMapping":[]}'
-```
-
-Changing the mapping: edit the plist, then `launchctl unload` and `launchctl load` it again.
-The HID usage codes are `0x7000000` + the usage ID from the
-[USB HID usage tables](https://usb.org/document-library/hid-usage-tables-15) (Keyboard/Keypad page): Caps Lock = `0x39`, F18 = `0x6D`.
+`caps-to-f18.plist` is the old `hidutil` approach, kept only as a fallback for a Mac where kanata cannot run.
+Do not load it together with kanata: Caps would be remapped twice.
+To use it: `cp caps-to-f18.plist ~/Library/LaunchAgents/local.caps-to-f18.plist && launchctl load ~/Library/LaunchAgents/local.caps-to-f18.plist`.
 
 ## Verify
 
@@ -100,7 +77,7 @@ The HID usage codes are `0x7000000` + the usage ID from the
 
 ## Troubleshooting
 
-- **Caps still toggles caps lock:** check `hidutil property --get UserKeyMapping`, and that Caps Lock is at its default in System Settings > Keyboard > Keyboard Shortcuts > Modifier Keys.
+- **Caps still toggles caps lock:** kanata is not running or did not grab the built-in keyboard. Check `tail /var/log/kanata.log`, and that Caps Lock is at its default in System Settings > Keyboard > Keyboard Shortcuts > Modifier Keys.
 - **Nothing happens on hold + key:** check Accessibility permission, then open the Hammerspoon console for errors.
 - **The ZMK key types Esc, and repeats it when held:** the board is on the WIN base layer (plain `&kp ESCAPE`), or its firmware predates the F18 binding. Switch to the MAC layer from the system layer, and rebuild and flash both halves if it persists.
 - **Check what key a keyboard really sends:** add this to the gitignored `local.js`, reload, press the key, and read the console. F18 is `code=79`. Delete it afterwards, because it logs every keystroke.
@@ -112,6 +89,6 @@ The HID usage codes are `0x7000000` + the usage ID from the
   ```
 - **A window is missing from the chooser:** it needs a title and must be a standard window. Windows on other Spaces only appear once macOS has exposed them to Hammerspoon (for example after you visited that Space once).
 - **Hotkeys dead in a password field:** macOS secure input blocks event taps there. This is expected.
-- **MDM blocks `hidutil` or LaunchAgents:** fall back to a modifier chord bound in `init.js` instead of F18.
+- **MDM blocks kanata (driver or LaunchDaemon):** try the `caps-to-f18.plist` fallback, or fall back to a modifier chord bound in `init.js` instead of F18.
 
 
