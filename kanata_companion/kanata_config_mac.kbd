@@ -26,6 +26,7 @@
 (defvar
   tap-time 200
   hold-time 220
+  copy-paste-hold-time 250
 )
 
 (defalias
@@ -40,6 +41,10 @@
   k (tap-hold-opposite-hand $hold-time k rsft (timeout hold))
   l (tap-hold-opposite-hand $hold-time l ralt (timeout hold))
   ; (tap-hold-opposite-hand $hold-time ; rctl (timeout hold))
+
+  ;; Hold c = Cmd+C, hold v = Cmd+V (longer timeout: common letters, avoid misfires)
+  c (tap-hold $tap-time $copy-paste-hold-time c M-c)
+  v (tap-hold $tap-time $copy-paste-hold-time v M-v)
 
   ;; Caps Lock: tap = Esc, hold = F18 (Hammerspoon's app/window modal key)
   cap (tap-hold $tap-time $hold-time esc f18)
@@ -70,7 +75,7 @@
 (deflayer base
   q w e r t y u i o p
   @cap @a @s @d @f g h @j @k @l @;
-  z x c v b n m , . /
+  z x @c @v b n m , . /
   @spc
 )
 
