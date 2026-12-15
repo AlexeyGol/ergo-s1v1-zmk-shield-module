@@ -75,11 +75,23 @@ hs.window.animationDuration = 0
 
 const modal = hs.hotkey.createModal()
 
+// Some apps run several processes under one bundle ID (Citrix Viewer runs two). matchingBundleID
+// returns the first one, which may own no window, so prefer the one that has windows.
+function appFor(bundleID) {
+  const apps = hs.application.runningApplications().filter((a) => a.bundleID === bundleID)
+  return apps.find((a) => a.allWindows.length > 0) ?? apps[0] ?? null
+}
+
 // Toggle: focus the app, or hide it if it is already frontmost.
+// launchOrFocus also picks the first process, so activate the right one directly when it has windows.
+// Without windows, keep launchOrFocus: it launches the app or reopens a window.
 function toggleApp(bundleID) {
-  const app = hs.application.matchingBundleID(bundleID)
-  if (app && app.isActive) {
+  const app = appFor(bundleID)
+  if (app?.isActive) {
     app.hide()
+  } else if (app?.allWindows.length) {
+    app.unhide()
+    app.activate()
   } else {
     hs.application.launchOrFocus(bundleID)
   }
@@ -88,7 +100,7 @@ function toggleApp(bundleID) {
 // Focus the next window of the app, in a stable (window id) order. Complements cmd+`,
 // which only cycles the frontmost app.
 function cycleWindows(bundleID) {
-  const app = hs.application.matchingBundleID(bundleID)
+  const app = appFor(bundleID)
   const wins = app
     ? hs.window.windowsForApp(app).filter((w) => w.isStandard).sort((a, b) => a.id - b.id)
     : []
