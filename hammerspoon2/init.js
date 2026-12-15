@@ -69,6 +69,9 @@ const WINDOW_ACTIONS = {
 
 // kVK_F18. The name "f18" is not documented in the key map, so use the raw code.
 const HOLD_KEY = 79
+
+// true: log whether the F18 hotkey registered, plus F18 and the keys pressed while it is held.
+const DEBUG = false
 // --------------------------------------------------------------------------
 
 hs.window.animationDuration = 0
@@ -213,7 +216,21 @@ modal.onExit = () => {
   cheatSheet = null
 }
 
-hs.hotkey.bind([], HOLD_KEY, () => modal.enter(), () => modal.exit())
+const holdHotkey = hs.hotkey.bind([], HOLD_KEY, () => modal.enter(), () => modal.exit())
+
+if (DEBUG) {
+  console.log(`F18 hotkey: ${!holdHotkey ? "failed to register" : holdHotkey.isEnabled() ? "enabled" : "disabled"}`)
+  const t = hs.eventtap.eventTypes
+  // Only F18 and keys pressed while it is held are logged, so normal typing (passwords) never
+  // reaches the console. globalThis keeps the watcher from being garbage-collected.
+  globalThis.debugTap = hs.eventtap.addWatcher([t.keyDown, t.keyUp], (e) => {
+    if (e.keyCode === HOLD_KEY || modal.isActive) {
+      console.log(`${e.name} code=${e.keyCode} flags=[${e.flags}] modal=${modal.isActive}`)
+    }
+  }, true)
+  if (globalThis.debugTap) globalThis.debugTap.start()
+  else console.log("debug key watcher failed to start")
+}
 
 // Untracked, per-machine extras (e.g. a VDI client binding). Optional.
 try {
