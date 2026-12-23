@@ -12,6 +12,7 @@ const APPS = {
   c: "com.google.Chrome",
   z: "com.microsoft.Outlook",
   x: "net.kovidgoyal.kitty",
+  v: "org.keepassxc.keepassxc",
   //Right hand
   y: "com.anthropic.claudefordesktop",
   u: "com.microsoft.edgemac",
